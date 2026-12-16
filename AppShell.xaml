@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="ControlEstudiantes.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:ControlEstudiantes.Pages"
+       Shell.FlyoutBehavior="Disabled"
+       Title="Registro de Estudiantes">
+
+    <TabBar>
+        <ShellContent Title="Registro"
+                      Route="Registro"
+                      ContentTemplate="{DataTemplate pages:RegistroPage}" />
+
+        <ShellContent Title="Reportes"
+                      Route="Reporte"
+                      ContentTemplate="{DataTemplate pages:ReportePage}" />
+    </TabBar>
+</Shell>

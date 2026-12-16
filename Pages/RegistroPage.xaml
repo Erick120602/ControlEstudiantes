@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ControlEstudiantes.Pages.RegistroPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Registro"
+             BackgroundColor="{AppThemeBinding Light={StaticResource FondoClaro}, Dark={StaticResource FondoOscuro}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <!-- ===== Encabezado ===== -->
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Registro de estudiantes" Style="{StaticResource Titulo}" />
+                <Label x:Name="lblModo" Text="Nuevo registro" Style="{StaticResource Subtitulo}" />
+            </VerticalStackLayout>
+
+            <!-- ===== Fotografía ===== -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="10">
+
+                    <Border WidthRequest="140" HeightRequest="140" Padding="0"
+                            HorizontalOptions="Center"
+                            StrokeThickness="3"
+                            Stroke="{StaticResource BrushPrimario}"
+                            StrokeShape="RoundRectangle 70">
+                        <ImageButton x:Name="imgFoto"
+                                     Source="avatar.png"
+                                     Aspect="AspectFill"
+                                     Clicked="OnFotoClicked" />
+                    </Border>
+
+                    <Label Text="Toque la foto para cambiarla" Style="{StaticResource Ayuda}" HorizontalOptions="Center" />
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Button Text="📷 Cámara" FontSize="13" Padding="8,10" Clicked="OnTomarFotoClicked" />
+                        <Button Grid.Column="1" Text="🖼 Galería" FontSize="13" Padding="8,10" Clicked="OnElegirFotoClicked" />
+                        <Button Grid.Column="2" Text="✕ Quitar" FontSize="13" Padding="8,10"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource BotonSecundarioClaro}, Dark={StaticResource BotonSecundarioOscuro}}"
+                                TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}"
+                                Clicked="OnQuitarFotoClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ===== Datos personales ===== -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="6">
+
+                    <Label Text="Matrícula *" Style="{StaticResource Etiqueta}" />
+                    <Entry x:Name="txtMatricula"
+                           Placeholder="Ej.: 2024-0158"
+                           MaxLength="20"
+                           ClearButtonVisibility="WhileEditing"
+                           ReturnType="Next"
+                           Completed="OnMatriculaCompleted" />
+
+                    <Label Text="Nombre completo *" Style="{StaticResource Etiqueta}" Margin="0,8,0,0" />
+                    <Entry x:Name="txtNombre"
+                           Placeholder="Nombre y apellidos"
+                           MaxLength="100"
+                           Keyboard="Text"
+                           ClearButtonVisibility="WhileEditing"
+                           ReturnType="Next" />
+
+                    <Label Text="Fecha de nacimiento *" Style="{StaticResource Etiqueta}" Margin="0,8,0,0" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <DatePicker x:Name="dpFechaNacimiento"
+                                    Format="dd/MM/yyyy"
+                                    DateSelected="OnFechaSeleccionada" />
+                        <Label x:Name="lblEdad" Grid.Column="1"
+                               VerticalOptions="Center"
+                               FontAttributes="Bold" />
+                    </Grid>
+
+                    <Label Text="Dirección *" Style="{StaticResource Etiqueta}" Margin="0,8,0,0" />
+                    <Editor x:Name="txtDireccion"
+                            Placeholder="Calle, sector y ciudad"
+                            HeightRequest="90"
+                            MaxLength="250"
+                            TextChanged="OnDireccionChanged" />
+                    <Label x:Name="lblContador" Text="0/250" Style="{StaticResource Ayuda}" HorizontalOptions="End" />
+
+                    <Label Text="Teléfono *" Style="{StaticResource Etiqueta}" />
+                    <Entry x:Name="txtTelefono"
+                           Placeholder="809-555-1234"
+                           Keyboard="Telephone"
+                           MaxLength="14"
+                           ClearButtonVisibility="WhileEditing"
+                           Unfocused="OnTelefonoUnfocused" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ===== Confirmación y opciones ===== -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="10">
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <CheckBox x:Name="chkConfirmar" CheckedChanged="OnConfirmarChanged" />
+                        <Label Grid.Column="1" VerticalOptions="Center"
+                               Text="Confirmo que los datos ingresados son correctos">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnConfirmarTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Limpiar el formulario después de guardar" VerticalOptions="Center" />
+                        <Switch x:Name="swLimpiar" Grid.Column="1" IsToggled="True" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ===== Acciones ===== -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button x:Name="btnGuardar" Text="💾 Guardar" IsEnabled="False" Clicked="OnGuardarClicked" />
+                <Button x:Name="btnLimpiar" Grid.Column="1" Text="🧹 Limpiar"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource BotonSecundarioClaro}, Dark={StaticResource BotonSecundarioOscuro}}"
+                        TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}"
+                        Clicked="OnLimpiarClicked" />
+            </Grid>
+
+            <Button x:Name="btnEliminar"
+                    Text="🗑 Eliminar estudiante"
+                    IsVisible="False"
+                    BackgroundColor="{StaticResource Peligro}"
+                    TextColor="White"
+                    Clicked="OnEliminarClicked" />
+
+            <ActivityIndicator x:Name="aiGuardando" IsRunning="False" HorizontalOptions="Center"
+                               Color="{StaticResource Primary}" />
+
+            <Label x:Name="lblTotal" Style="{StaticResource Ayuda}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

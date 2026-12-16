@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ControlEstudiantes.Pages.ReportePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Reportes"
+             BackgroundColor="{AppThemeBinding Light={StaticResource FondoClaro}, Dark={StaticResource FondoOscuro}}">
+
+    <Grid RowDefinitions="Auto,*" Padding="12" RowSpacing="10">
+
+        <!-- ===== Búsqueda, tipo de reporte y opciones de vista ===== -->
+        <Border Grid.Row="0" Style="{StaticResource Tarjeta}" Padding="10">
+            <VerticalStackLayout Spacing="8">
+
+                <SearchBar x:Name="sbBuscar"
+                           Placeholder="Buscar por nombre, matrícula, teléfono o dirección"
+                           TextChanged="OnBuscarTextChanged" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Picker x:Name="pkReporte" Title="Tipo de reporte" SelectedIndexChanged="OnFiltroChanged" />
+                    <Picker x:Name="pkOrden" Grid.Column="1" Title="Ordenar por" SelectedIndexChanged="OnFiltroChanged" />
+                </Grid>
+
+                <Button x:Name="btnOpciones"
+                        Text="▲ Ocultar opciones de vista"
+                        FontSize="13" Padding="8,6" HeightRequest="38"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource BotonSecundarioClaro}, Dark={StaticResource BotonSecundarioOscuro}}"
+                        TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}"
+                        Clicked="OnOpcionesClicked" />
+
+                <VerticalStackLayout x:Name="panelOpciones" Spacing="8">
+
+                    <!-- El Slider va primero en el XAML porque el Label de al lado lo referencia -->
+                    <Grid ColumnDefinitions="95,*" ColumnSpacing="8">
+                        <Slider x:Name="sldTamano" Grid.Column="1"
+                                Maximum="120" Minimum="40" Value="72" />
+                        <Label Grid.Column="0" VerticalOptions="Center"
+                               Text="{Binding Source={x:Reference sldTamano}, Path=Value, StringFormat='Foto: {0:F0} px'}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Mostrar solo estudiantes con fotografía" VerticalOptions="Center" />
+                        <Switch x:Name="swSoloFoto" Grid.Column="1" Toggled="OnSoloFotoToggled" />
+                    </Grid>
+
+                    <HorizontalStackLayout Spacing="14">
+                        <Label Text="Vista:" VerticalOptions="Center" />
+                        <RadioButton x:Name="rbLista" Content="Lista" GroupName="vista" CheckedChanged="OnVistaChanged" />
+                        <RadioButton x:Name="rbCuadricula" Content="Cuadrícula" GroupName="vista" CheckedChanged="OnVistaChanged" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- ===== Resultado del reporte ===== -->
+        <Grid Grid.Row="1">
+            <RefreshView x:Name="rvEstudiantes" Refreshing="OnRefreshing">
+                <CollectionView x:Name="cvEstudiantes"
+                                SelectionMode="Single"
+                                SelectionChanged="OnSeleccion">
+
+                    <!-- Resumen estadístico -->
+                    <CollectionView.Header>
+                        <Border Style="{StaticResource Tarjeta}" Margin="0,0,0,8">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Resumen del reporte" FontAttributes="Bold" FontSize="16" />
+                                <Label x:Name="lblTotal" />
+                                <Label x:Name="lblPromedio" />
+                                <Label x:Name="lblExtremos" />
+                                <Label x:Name="lblConFoto" />
+                                <ProgressBar x:Name="pbFotos" Progress="0"
+                                             ProgressColor="{StaticResource Primary}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </CollectionView.Header>
+
+                    <!-- Cuando no hay resultados -->
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="30" Spacing="8" HorizontalOptions="Center">
+                            <Label Text="📭" FontSize="44" HorizontalOptions="Center" />
+                            <Label Text="No hay estudiantes para mostrar." HorizontalTextAlignment="Center" />
+                            <Label Text="Registre uno en la pestaña Registro o cambie los filtros."
+                                   Style="{StaticResource Ayuda}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+
+                    <!-- Cada estudiante: deslice a la izquierda para Editar / Eliminar, o toque la tarjeta -->
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <SwipeView>
+                                <SwipeView.RightItems>
+                                    <SwipeItems>
+                                        <SwipeItem Text="Editar"
+                                                   BackgroundColor="{StaticResource Primary}"
+                                                   Invoked="OnEditarSwipe" />
+                                        <SwipeItem Text="Eliminar"
+                                                   BackgroundColor="{StaticResource Peligro}"
+                                                   Invoked="OnEliminarSwipe" />
+                                    </SwipeItems>
+                                </SwipeView.RightItems>
+
+                                <Border Style="{StaticResource Tarjeta}" Padding="10">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+
+                                        <Border Grid.Column="0"
+                                                VerticalOptions="Start"
+                                                Padding="0"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 12"
+                                                WidthRequest="{Binding Source={x:Reference sldTamano}, Path=Value}"
+                                                HeightRequest="{Binding Source={x:Reference sldTamano}, Path=Value}">
+                                            <Image Source="{Binding Foto}" Aspect="AspectFill" />
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                            <Label Text="{Binding Nombre}" FontAttributes="Bold" FontSize="16" />
+                                            <Label Text="{Binding Matricula, StringFormat='Matrícula: {0}'}" Style="{StaticResource Ayuda}" />
+                                            <Label Text="{Binding InfoNacimiento}" FontSize="13" />
+                                            <Label Text="{Binding Telefono, StringFormat='📞 {0}'}" FontSize="13" />
+                                            <Label Text="{Binding Direccion, StringFormat='📍 {0}'}" FontSize="13"
+                                                   MaxLines="2" LineBreakMode="TailTruncation" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </SwipeView>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <ActivityIndicator x:Name="aiCargando" IsRunning="False"
+                               HorizontalOptions="Center" VerticalOptions="Center"
+                               Color="{StaticResource Primary}" />
+        </Grid>
+    </Grid>
+</ContentPage>
